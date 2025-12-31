@@ -1,0 +1,377 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+  <title>2026新年倒计时</title>
+  <!-- 引入Tailwind CSS用于快速布局和样式 -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- 引入Font Awesome用于图标装饰 -->
+  <link href="https://cdn.jsdelivr.net/npm/font-awesome@4.7.0/css/font-awesome.min.css" rel="stylesheet">
+  
+  <!-- 自定义Tailwind配置 -->
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          colors: {
+            // 新年高级配色：酒红、鎏金、深灰
+            newyear: {
+              red: '#B81D24',
+              gold: '#D4AF37',
+              dark: '#1A1A2E',
+              light: '#F8F3E6',
+              goldLight: '#F0E68C'
+            }
+          },
+          fontFamily: {
+            sans: ['Inter', 'system-ui', 'sans-serif'],
+            display: ['Montserrat', 'sans-serif']
+          },
+          animation: {
+            // 渐变背景动画
+            'bg-shine': 'bgShine 8s ease-in-out infinite alternate',
+            // 数字脉冲动效
+            'number-pulse': 'numberPulse 2s ease-in-out infinite alternate',
+            // 图标闪烁动效
+            'icon-glow': 'iconGlow 3s ease-in-out infinite alternate',
+            // 文字渐显上浮
+            'text-fade-up': 'textFadeUp 1s ease-out forwards',
+            // 烟花绽放动画
+            'firework-burst': 'fireworkBurst 1.5s ease-out forwards',
+            // 火星散落动画
+            'spark-fall': 'sparkFall 2s ease-in forwards'
+          },
+          keyframes: {
+            bgShine: {
+              '0%': { backgroundPosition: '0% 50%' },
+              '100%': { backgroundPosition: '100% 50%' }
+            },
+            numberPulse: {
+              '0%': { transform: 'scale(1)' },
+              '100%': { transform: 'scale(1.05)' }
+            },
+            iconGlow: {
+              '0%': { opacity: '0.7', textShadow: '0 0 5px rgba(212, 175, 55, 0.5)' },
+              '100%': { opacity: '1', textShadow: '0 0 15px rgba(212, 175, 55, 0.8)' }
+            },
+            textFadeUp: {
+              '0%': { opacity: '0', transform: 'translateY(20px)' },
+              '100%': { opacity: '1', transform: 'translateY(0)' }
+            },
+            fireworkBurst: {
+              '0%': { opacity: '1', transform: 'scale(0)', borderRadius: '50%' },
+              '50%': { opacity: '1', transform: 'scale(5)', borderRadius: '50%' },
+              '100%': { opacity: '0', transform: 'scale(8)', borderRadius: '50%' }
+            },
+            sparkFall: {
+              '0%': { opacity: '1', transform: 'translateY(0) rotate(0deg)' },
+              '100%': { opacity: '0', transform: 'translateY(100px) rotate(90deg)' }
+            }
+          }
+        }
+      }
+    }
+  </script>
+  
+  <!-- 自定义工具类 -->
+  <style type="text/tailwindcss">
+    @layer utilities {
+      .content-auto {
+        content-visibility: auto;
+      }
+      .text-shadow-gold {
+        text-shadow: 0 2px 10px rgba(212, 175, 55, 0.6);
+      }
+      .text-shadow-gold-lg {
+        text-shadow: 0 4px 20px rgba(212, 175, 55, 0.8);
+      }
+      .card-shadow {
+        box-shadow: 0 8px 32px rgba(0, 0, 0, 0.2), 0 2px 10px rgba(212, 175, 55, 0.1);
+      }
+      .bg-gradient-newyear {
+        background: linear-gradient(135deg, #1A1A2E 0%, #2A2A4E 50%, #B81D24 100%);
+        background-size: 200% 200%;
+      }
+      .bg-gradient-newyear-celebrate {
+        background: linear-gradient(135deg, #B81D24 0%, #D4AF37 50%, #1A1A2E 100%);
+        background-size: 200% 200%;
+      }
+    }
+  </style>
+</head>
+
+<body class="bg-newyear-dark min-h-screen flex flex-col items-center justify-center overflow-hidden">
+  <!-- 背景装饰元素 -->
+  <div class="fixed inset-0 bg-gradient-newyear animate-bg-shine opacity-90 z-0" id="bg-container"></div>
+  <div class="fixed inset-0 z-0" id="firework-container"></div>
+
+  <!-- 核心内容容器 -->
+  <div class="container mx-auto px-6 py-12 z-10 text-center">
+    <!-- 标题区域 -->
+    <header class="mb-12" id="normal-header">
+      <h1 class="text-[clamp(2rem,5vw,3rem)] font-display font-bold text-newyear-light mb-2 text-shadow-gold">
+        喜迎2026新年
+      </h1>
+      <p class="text-[clamp(1rem,2vw,1.2rem)] text-newyear-gold/80 font-sans">
+        <i class="fa fa-fireworks animate-icon-glow mr-2"></i>
+        距离公历新年还有
+        <i class="fa fa-fireworks animate-icon-glow ml-2"></i>
+      </p>
+    </header>
+
+    <!-- 倒计时结束庆祝标题区域（默认隐藏） -->
+    <header class="mb-12 hidden opacity-0" id="celebrate-header">
+      <h1 class="text-[clamp(2.5rem,6vw,3.5rem)] font-display font-bold text-newyear-gold mb-4 text-shadow-gold-lg animate-text-fade-up" style="animation-delay: 0.2s">
+        新年快乐！2026
+      </h1>
+      <p class="text-[clamp(1.2rem,3vw,1.5rem)] text-newyear-light/90 font-sans animate-text-fade-up" style="animation-delay: 0.5s">
+        <i class="fa fa-confetti animate-icon-glow mr-2"></i>
+        烟火起，照人间，喜悦无边
+        <i class="fa fa-confetti animate-icon-glow ml-2"></i>
+      </p>
+    </header>
+
+    <!-- 倒计时核心卡片 -->
+    <main class="mb-12" id="countdown-main">
+      <div class="flex justify-center items-center gap-4 md:gap-6 flex-wrap">
+        <!-- 天 -->
+        <div class="countdown-card w-20 h-28 sm:w-24 sm:h-32 bg-newyear-dark/80 backdrop-blur-md rounded-xl card-shadow flex flex-col items-center justify-center border border-newyear-gold/30">
+          <span id="days" class="text-[clamp(1.8rem,5vw,2.5rem)] font-display font-bold text-newyear-gold animate-number-pulse">00</span>
+          <span class="text-[clamp(0.7rem,2vw,0.9rem)] text-newyear-light/70 mt-1">天</span>
+        </div>
+
+        <!-- 时 -->
+        <div class="countdown-card w-20 h-28 sm:w-24 sm:h-32 bg-newyear-dark/80 backdrop-blur-md rounded-xl card-shadow flex flex-col items-center justify-center border border-newyear-gold/30">
+          <span id="hours" class="text-[clamp(1.8rem,5vw,2.5rem)] font-display font-bold text-newyear-gold animate-number-pulse">00</span>
+          <span class="text-[clamp(0.7rem,2vw,0.9rem)] text-newyear-light/70 mt-1">时</span>
+        </div>
+
+        <!-- 分 -->
+        <div class="countdown-card w-20 h-28 sm:w-24 sm:h-32 bg-newyear-dark/80 backdrop-blur-md rounded-xl card-shadow flex flex-col items-center justify-center border border-newyear-gold/30">
+          <span id="minutes" class="text-[clamp(1.8rem,5vw,2.5rem)] font-display font-bold text-newyear-gold animate-number-pulse">00</span>
+          <span class="text-[clamp(0.7rem,2vw,0.9rem)] text-newyear-light/70 mt-1">分</span>
+        </div>
+
+        <!-- 秒 -->
+        <div class="countdown-card w-20 h-28 sm:w-24 sm:h-32 bg-newyear-dark/80 backdrop-blur-md rounded-xl card-shadow flex flex-col items-center justify-center border border-newyear-gold/30">
+          <span id="seconds" class="text-[clamp(1.8rem,5vw,2.5rem)] font-display font-bold text-newyear-gold animate-number-pulse">00</span>
+          <span class="text-[clamp(0.7rem,2vw,0.9rem)] text-newyear-light/70 mt-1">秒</span>
+        </div>
+      </div>
+    </main>
+
+    <!-- 倒计时结束祝福语区域（默认隐藏） -->
+    <main class="mb-12 hidden opacity-0" id="celebrate-main">
+      <div class="flex flex-col items-center gap-6 animate-text-fade-up" style="animation-delay: 0.8s">
+        <p class="text-[clamp(1rem,2.5vw,1.2rem)] text-newyear-light/80 max-w-md">
+          愿你新的一年：三餐四季，温暖有趣，万事胜意，前程似锦
+        </p>
+        <p class="text-[clamp(0.9rem,2vw,1rem)] text-newyear-gold/70 max-w-md">
+          愿新年，胜旧年，朝朝暮暮，岁岁平安
+        </p>
+        <div class="mt-4 px-8 py-3 bg-newyear-dark/60 backdrop-blur-md rounded-full border border-newyear-gold/40">
+          <span class="text-newyear-light/90">🧨 阖家欢乐 · 财源广进 · 步步高升 🧨</span>
+        </div>
+      </div>
+    </main>
+
+    <!-- 底部装饰区域 -->
+    <footer id="normal-footer">
+      <p class="text-newyear-light/50 text-sm">
+        <i class="fa fa-heart text-newyear-red mr-1"></i>
+        祝您新的一年万事顺意，阖家欢乐
+        <i class="fa fa-heart text-newyear-red ml-1"></i>
+      </p>
+    </footer>
+
+    <!-- 倒计时结束底部祝福（默认隐藏） -->
+    <footer class="hidden opacity-0" id="celebrate-footer">
+      <p class="text-newyear-gold/60 text-sm animate-text-fade-up" style="animation-delay: 1s">
+        <i class="fa fa-star animate-icon-glow mr-1"></i>
+        烟火向星辰，所愿皆成真
+        <i class="fa fa-star animate-icon-glow ml-1"></i>
+      </p>
+    </footer>
+  </div>
+
+  <!-- 倒计时逻辑脚本（新增烟花+庆祝效果） -->
+  <script>
+    // 1. 定义目标日期：2026年1月1日 00:00:00
+    const targetDate = new Date('2026-01-01T00:00:00').getTime();
+
+    // 2. 获取DOM元素
+    const daysElement = document.getElementById('days');
+    const hoursElement = document.getElementById('hours');
+    const minutesElement = document.getElementById('minutes');
+    const secondsElement = document.getElementById('seconds');
+    const normalHeader = document.getElementById('normal-header');
+    const celebrateHeader = document.getElementById('celebrate-header');
+    const countdownMain = document.getElementById('countdown-main');
+    const celebrateMain = document.getElementById('celebrate-main');
+    const normalFooter = document.getElementById('normal-footer');
+    const celebrateFooter = document.getElementById('celebrate-footer');
+    const bgContainer = document.getElementById('bg-container');
+    const fireworkContainer = document.getElementById('firework-container');
+    
+    // 定时器变量（用于倒计时结束后清除）
+    let countdownTimer;
+
+    // 3. 补零函数：确保数字为两位数，提升视觉整洁度
+    function padZero(num) {
+      return num < 10 ? `0${num}` : num;
+    }
+
+    // 4. 创建烟花函数（核心新增：生成随机烟花绽放效果）
+    function createFirework() {
+      // 随机烟花位置（手机屏幕内）
+      const left = Math.random() * 100;
+      const top = Math.random() * 100;
+      
+      // 随机烟花颜色（新年主题：红、金、黄）
+      const fireworkColors = ['#B81D24', '#D4AF37', '#F0E68C', '#FF4500', '#FFD700'];
+      const color = fireworkColors[Math.floor(Math.random() * fireworkColors.length)];
+      
+      // 随机烟花大小
+      const size = Math.random() * 100 + 50;
+      
+      // 随机动画延迟
+      const delay = Math.random() * 3;
+      
+      // 创建烟花元素
+      const firework = document.createElement('div');
+      firework.style.cssText = `
+        position: absolute;
+        left: ${left}%;
+        top: ${top}%;
+        width: ${size}px;
+        height: ${size}px;
+        background: ${color};
+        opacity: 0;
+        animation: firework-burst 1.5s ease-out ${delay}s forwards;
+        z-index: 1;
+      `;
+      
+      // 添加到烟花容器
+      fireworkContainer.appendChild(firework);
+      
+      // 创建火星散落效果（增强烟花层次感）
+      createSparks(left, top, color, delay);
+      
+      // 移除已完成的烟花元素（优化性能）
+      setTimeout(() => {
+        firework.remove();
+      }, 1500 + delay * 1000);
+    }
+
+    // 5. 创建火星散落效果（辅助烟花效果）
+    function createSparks(left, top, color, delay) {
+      const sparkCount = 15; // 每个烟花的火星数量
+      
+      for (let i = 0; i < sparkCount; i++) {
+        const spark = document.createElement('div');
+        const sparkSize = Math.random() * 4 + 1;
+        const sparkDelay = delay + Math.random() * 0.5;
+        
+        spark.style.cssText = `
+          position: absolute;
+          left: ${left}%;
+          top: ${top}%;
+          width: ${sparkSize}px;
+          height: ${sparkSize}px;
+          background: ${color};
+          border-radius: 50%;
+          opacity: 0;
+          animation: sparkFall 2s ease-in ${sparkDelay}s forwards;
+          z-index: 1;
+        `;
+        
+        fireworkContainer.appendChild(spark);
+        
+        // 移除已完成的火星元素（优化手机性能）
+        setTimeout(() => {
+          spark.remove();
+        }, 2000 + sparkDelay * 1000);
+      }
+    }
+
+    // 6. 倒计时结束庆祝函数（核心新增：切换界面+播放烟花+展示祝福语）
+    function celebrateNewYear() {
+      // 清除倒计时定时器（优化性能，停止无效循环）
+      clearInterval(countdownTimer);
+      
+      // 1. 切换背景样式（营造庆祝氛围）
+      bgContainer.classList.remove('bg-gradient-newyear');
+      bgContainer.classList.add('bg-gradient-newyear-celebrate');
+      
+      // 2. 隐藏常规界面元素
+      normalHeader.classList.add('hidden');
+      countdownMain.classList.add('hidden');
+      normalFooter.classList.add('hidden');
+      
+      // 3. 显示庆祝界面元素并添加动效
+      celebrateHeader.classList.remove('hidden');
+      celebrateMain.classList.remove('hidden');
+      celebrateFooter.classList.remove('hidden');
+      
+      setTimeout(() => {
+        celebrateHeader.classList.add('opacity-100');
+        celebrateMain.classList.add('opacity-100');
+        celebrateFooter.classList.add('opacity-100');
+      }, 100);
+      
+      // 4. 持续生成烟花（营造持续庆祝效果，适配手机性能）
+      createFirework(); // 立即生成一批烟花
+      setInterval(() => {
+        // 限制烟花数量，避免手机卡顿
+        if (fireworkContainer.children.length < 50) {
+          createFirework();
+          createFirework();
+          createFirework();
+        }
+      }, 1000);
+    }
+
+    // 7. 更新倒计时函数（优化：添加结束触发庆祝）
+    function updateCountdown() {
+      // 获取当前时间戳
+      const currentTime = new Date().getTime();
+      // 计算时间差（毫秒）
+      const timeDifference = targetDate - currentTime;
+
+      // 处理倒计时结束的情况：触发庆祝效果
+      if (timeDifference <= 0) {
+        daysElement.textContent = '00';
+        hoursElement.textContent = '00';
+        minutesElement.textContent = '00';
+        secondsElement.textContent = '00';
+        
+        // 调用庆祝函数（仅执行一次）
+        celebrateNewYear();
+        return;
+      }
+
+      // 时间单位转换（毫秒 -> 天/时/分/秒）
+      const oneDay = 24 * 60 * 60 * 1000;
+      const oneHour = 60 * 60 * 1000;
+      const oneMinute = 60 * 1000;
+
+      // 计算各单位数值
+      const days = Math.floor(timeDifference / oneDay);
+      const hours = Math.floor((timeDifference % oneDay) / oneHour);
+      const minutes = Math.floor((timeDifference % oneHour) / oneMinute);
+      const seconds = Math.floor((timeDifference % oneMinute) / 1000);
+
+      // 更新DOM内容
+      daysElement.textContent = padZero(days);
+      hoursElement.textContent = padZero(hours);
+      minutesElement.textContent = padZero(minutes);
+      secondsElement.textContent = padZero(seconds);
+    }
+
+    // 8. 初始化倒计时并设置定时器（每秒更新一次）
+    updateCountdown();
+    countdownTimer = setInterval(updateCountdown, 1000);
+  </script>
+</body>
+</html>
